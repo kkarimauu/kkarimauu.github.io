@@ -342,6 +342,7 @@ body {
   text-overflow: ellipsis;
 }
 .bar-track {
+  display: block;
   flex: 1 1 auto;
   height: 12px;
   background: #f0f1f6;
@@ -349,6 +350,7 @@ body {
   overflow: hidden;
 }
 .bar-fill {
+  display: block;
   height: 100%;
   border-radius: 999px;
   min-width: 3px;
