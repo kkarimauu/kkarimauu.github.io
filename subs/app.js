@@ -292,10 +292,9 @@
     }
 
     rows.sort(function (a, b) { return b.sum - a.sum; });
-    var max = rows[0].sum || 1;
 
     elChart.innerHTML = rows.map(function (r) {
-      var pct = Math.max(2, (r.sum / max) * 100);
+      var pct = Math.max(1.5, (r.sum / (total || 1)) * 100);
       var share = total > 0 ? Math.round((r.sum / total) * 100) : 0;
       return '' +
         '<div class="bar-row">' +
