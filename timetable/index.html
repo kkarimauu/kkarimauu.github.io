@@ -1880,12 +1880,14 @@ button { font: inherit; }
     var st = shareStats(shared);
     var total = 0;
     shared.children.forEach(function (c) { total += c.items.length; });
+    var localTotal = 0;
+    state.children.forEach(function (c) { localTotal += c.items.length; });
     var names = shared.children.map(function (c) { return c.name || '이름 없음'; }).join(', ');
 
     shareSummary.innerHTML =
       '<div class="big">' + esc(shared.title || '공유된 시간표') + '</div>' +
       '<div class="sub">자녀 ' + shared.children.length + '명 · ' + esc(names) + '</div>' +
-      '<div class="sub">일정 ' + total + '개 · 이 기기에는 자녀 ' + state.children.length + '명, 일정 ' + state.items.length + '개</div>';
+      '<div class="sub">일정 ' + total + '개 · 이 기기에는 자녀 ' + state.children.length + '명, 일정 ' + localTotal + '개</div>';
 
     if (!state.items.length && state.children.length <= 1 && st.newKids > 0) {
       shareNote.innerHTML = '이 기기에는 아직 시간표가 없습니다. <b>그대로 불러오기</b>를 누르면 공유받은 시간표로 시작합니다.';
