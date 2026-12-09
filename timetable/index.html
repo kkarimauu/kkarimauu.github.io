@@ -344,6 +344,8 @@ button { font: inherit; }
   margin: 16px 0 10px;
 }
 .toolbar .spacer { flex: 1 1 auto; }
+.tb-actions { display: flex; gap: 8px; margin-left: auto; }
+.tb-actions .btn { flex: 1 1 auto; }
 .view-switch {
   display: inline-flex;
   background: #e9eaf2;
@@ -1194,8 +1196,10 @@ button { font: inherit; }
       <button type="button" role="tab" data-act="view-week" aria-selected="false">주간 전체</button>
     </div>
     <span class="spacer"></span>
-    <button type="button" class="btn ghost" data-act="share">🔗 공유 링크</button>
-    <button type="button" class="btn primary" data-act="add">+ 일정 추가</button>
+    <div class="tb-actions">
+      <button type="button" class="btn ghost" data-act="share">🔗 공유 링크</button>
+      <button type="button" class="btn primary" data-act="add">+ 일정 추가</button>
+    </div>
   </div>
 
   <div class="filters" id="filters" role="group" aria-label="카테고리 필터"></div>
