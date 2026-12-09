@@ -346,6 +346,19 @@ button { font: inherit; }
 .toolbar .spacer { flex: 1 1 auto; }
 .tb-actions { display: flex; gap: 8px; margin-left: auto; }
 .tb-actions .btn { flex: 1 1 auto; }
+.sync-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #e6f7f1;
+  color: #04684f;
+  white-space: nowrap;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+}
+.sync-badge.error { background: #fee2e2; color: #b91c1c; }
 .view-switch {
   display: inline-flex;
   background: #e9eaf2;
@@ -1206,8 +1219,10 @@ button { font: inherit; }
       <button type="button" role="tab" data-act="view-day" aria-selected="true">요일별</button>
       <button type="button" role="tab" data-act="view-week" aria-selected="false">주간 전체</button>
     </div>
+    <span class="sync-badge hidden" id="sync-badge" role="status" aria-live="polite"></span>
     <span class="spacer"></span>
     <div class="tb-actions">
+      <button type="button" class="btn ghost" data-act="live-share" title="여러 기기를 실시간으로 연결하는 링크 만들기">🔗 실시간 공유</button>
       <button type="button" class="btn ghost" data-act="share">🔗 공유 링크</button>
       <button type="button" class="btn primary" data-act="add">+ 일정 추가</button>
     </div>
@@ -1243,10 +1258,14 @@ button { font: inherit; }
 
       <h3>배우자·가족과 공유</h3>
       <p class="hint" style="margin-top:0">
-        공유 링크에 지금 시간표가 통째로 담깁니다. 받은 사람은 링크만 열면 되고, 열 때 <b>병합</b>할지 <b>덮어쓸지</b> 고를 수 있습니다.
+        <b>실시간 공유</b>를 누르면 링크가 발급되고, 그 링크를 연 기기끼리 새로고침 없이 바로 동기화됩니다. 한쪽에서 고치면 다른 쪽에 즉시 보입니다.
       </p>
       <div class="share-box">
-        <button type="button" class="btn ghost" data-act="share">🔗 공유 링크 복사</button>
+        <button type="button" class="btn ghost" data-act="live-share">🟢 실시간 공유 링크 만들기</button>
+      </div>
+      <p class="hint">아래 <b>공유 링크</b>는 옛날 방식입니다. 지금 시간표를 링크 속에 통째로 담아 보내며, 받은 사람은 열 때 <b>병합</b>할지 <b>덮어쓸지</b> 고릅니다. 실시간 연결은 안 됩니다.</p>
+      <div class="share-box">
+        <button type="button" class="btn ghost" data-act="share">🔗 공유 링크 복사 (기존 방식)</button>
       </div>
 
       <h3>자녀 관리</h3>
@@ -1393,12 +1412,14 @@ button { font: inherit; }
       <button type="button" class="btn primary" id="link-copy">링크 복사</button>
     </div>
     <div class="share-link-out" id="link-out" aria-label="공유 링크"></div>
-    <p class="share-note" style="margin-top:10px">카카오톡·문자에 붙여넣어 보내세요. 링크에는 지금 시간표 내용이 담겨 있어, 보낸 뒤에 고친 내용은 다시 복사해야 반영됩니다.</p>
+    <p class="share-note" style="margin-top:10px" id="link-foot">카카오톡·문자에 붙여넣어 보내세요. 링크에는 지금 시간표 내용이 담겨 있어, 보낸 뒤에 고친 내용은 다시 복사해야 반영됩니다.</p>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1719,6 +1740,265 @@ button { font: inherit; }
     } catch (e) {
       toast('저장 공간이 부족해 저장하지 못했어요');
     }
+    if (sync.active) pushState();
+  }
+
+  /* ================= realtime sync ================= */
+  var FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyDmGQyXUEqa4OQbRaC3yzJhlkiPZL6hTyY',
+    authDomain: 'kkarimauu-timetable.firebaseapp.com',
+    databaseURL: 'https://kkarimauu-timetable-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'kkarimauu-timetable',
+    storageBucket: 'kkarimauu-timetable.firebasestorage.app',
+    messagingSenderId: '946459204252',
+    appId: '1:946459204252:web:64786aa6b57d5e02a7ab59'
+  };
+  var fbDb = null;
+  var roomRef = null;
+  var roomListenerAttached = false;
+  var lastUpdatedAt = 0;
+  var sync = { active: false, roomId: '', lastFlat: null };
+  var elSyncBadge = $('sync-badge');
+
+  function initFirebase() {
+    if (fbDb) return true;
+    if (!window.firebase || !firebase.apps) return false;
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      fbDb = firebase.database();
+      return true;
+    } catch (e) {
+      console.warn('Firebase init failed', e);
+      return false;
+    }
+  }
+
+  function setSyncStatus(text, error) {
+    if (!elSyncBadge) return;
+    elSyncBadge.textContent = text;
+    elSyncBadge.classList.remove('hidden');
+    elSyncBadge.classList.toggle('error', !!error);
+  }
+
+  function makeRoomId() {
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    var bytes = new Uint8Array(20);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    else for (var j = 0; j < bytes.length; j++) bytes[j] = Math.floor(Math.random() * 256);
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) out += chars.charAt(bytes[i] % chars.length);
+    return out;
+  }
+
+  // Firebase에는 배열 대신 경로 단위로 저장한다. 항목별 경로를 분리해
+  // 두 사람이 서로 다른 일정을 고쳐도 서로를 덮어쓰지 않게 한다.
+  function flattenState() {
+    var flat = { 'meta/title': state.title, 'meta/updatedAt': lastUpdatedAt };
+    state.children.forEach(function (c) {
+      var base = 'children/' + c.id + '/';
+      flat[base + 'name'] = c.name;
+      flat[base + 'school'] = c.school;
+      flat[base + 'periodsJson'] = JSON.stringify(c.periods);
+      flat[base + 'weekend'] = c.showWeekend ? 1 : 0;
+      c.items.forEach(function (it) {
+        flat['items/' + c.id + '/' + it.id] = {
+          t: it.title, c: it.cat, d: it.days.join(''), s: it.start,
+          e: it.end, p: it.place, m: it.memo
+        };
+      });
+    });
+    return flat;
+  }
+
+  function flattenRemote(v) {
+    var flat = {};
+    var meta = (v && v.meta) || {};
+    flat['meta/title'] = typeof meta.title === 'string' ? meta.title : '';
+    flat['meta/updatedAt'] = typeof meta.updatedAt === 'number' ? meta.updatedAt : 0;
+    var kids = (v && v.children) || {};
+    Object.keys(kids).forEach(function (id) {
+      var c = kids[id] || {};
+      flat['children/' + id + '/name'] = typeof c.name === 'string' ? c.name : '';
+      flat['children/' + id + '/school'] = typeof c.school === 'string' ? c.school : '';
+      flat['children/' + id + '/periodsJson'] = typeof c.periodsJson === 'string'
+        ? c.periodsJson : JSON.stringify(defaultPeriods());
+      flat['children/' + id + '/weekend'] = c.weekend ? 1 : 0;
+    });
+    var groups = (v && v.items) || {};
+    Object.keys(groups).forEach(function (cid) {
+      var group = groups[cid] || {};
+      Object.keys(group).forEach(function (iid) {
+        var it = group[iid] || {};
+        flat['items/' + cid + '/' + iid] = {
+          t: typeof it.t === 'string' ? it.t : '',
+          c: typeof it.c === 'string' ? it.c : 'etc',
+          d: typeof it.d === 'string' ? it.d : '',
+          s: typeof it.s === 'string' ? it.s : '',
+          e: typeof it.e === 'string' ? it.e : '',
+          p: typeof it.p === 'string' ? it.p : '',
+          m: typeof it.m === 'string' ? it.m : ''
+        };
+      });
+    });
+    return flat;
+  }
+
+  function sameVal(a, b) {
+    if (a === b) return true;
+    if (a === null || b === null || typeof a !== typeof b) return false;
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+
+  function pushState() {
+    if (!sync.active || !roomRef || !sync.lastFlat) return;
+    var flat = flattenState();
+    var prev = sync.lastFlat || {};
+    var patch = {};
+    Object.keys(flat).forEach(function (k) {
+      if (!sameVal(prev[k], flat[k])) patch[k] = flat[k];
+    });
+    Object.keys(prev).forEach(function (k) {
+      if (!(k in flat)) patch[k] = null;
+    });
+    if (!Object.keys(patch).length) return;
+    lastUpdatedAt = Date.now();
+    flat['meta/updatedAt'] = lastUpdatedAt;
+    patch['meta/updatedAt'] = lastUpdatedAt;
+    sync.lastFlat = flat;
+    roomRef.update(patch).catch(function (err) {
+      console.warn('Firebase push failed', err);
+      setSyncStatus('⚠️ 저장 실패 — 다시 시도해 주세요', true);
+    });
+  }
+
+  function applyRemote(v) {
+    var flat = flattenRemote(v);
+    if (sync.lastFlat && JSON.stringify(flat) === JSON.stringify(sync.lastFlat)) return;
+
+    var children = [];
+    var byId = {};
+    Object.keys(flat).forEach(function (k) {
+      if (k.indexOf('children/') !== 0) return;
+      var parts = k.split('/');
+      var id = parts[1];
+      if (!byId[id]) {
+        byId[id] = { id: id, name: '', school: '', periods: defaultPeriods(), showWeekend: false, items: [] };
+        children.push(byId[id]);
+      }
+      var field = parts[2];
+      if (field === 'name') byId[id].name = String(flat[k] || '').slice(0, 16);
+      else if (field === 'school') byId[id].school = String(flat[k] || '').slice(0, 40);
+      else if (field === 'periodsJson') {
+        try { byId[id].periods = normalizePeriods(JSON.parse(flat[k])); }
+        catch (e) { byId[id].periods = defaultPeriods(); }
+      } else if (field === 'weekend') byId[id].showWeekend = !!flat[k];
+    });
+    Object.keys(flat).forEach(function (k) {
+      if (k.indexOf('items/') !== 0) return;
+      var parts = k.split('/');
+      var c = byId[parts[1]];
+      if (!c) return;
+      var it = normalizeItem({
+        id: parts[2], title: flat[k].t, cat: flat[k].c,
+        days: String(flat[k].d || '').split(''),
+        start: flat[k].s, end: flat[k].e, place: flat[k].p, memo: flat[k].m
+      });
+      if (it) c.items.push(it);
+    });
+
+    if (flat['meta/title']) state.title = String(flat['meta/title']).slice(0, 24) || state.title;
+    lastUpdatedAt = flat['meta/updatedAt'] || 0;
+    if (children.length) {
+      state.children = children;
+      if (!findChild(state.activeId)) state.activeId = state.children[0].id;
+    }
+    sync.lastFlat = flat;
+    ensureChildren();
+    ensureSelectedDay();
+    render();
+  }
+
+  function subscribeRoom() {
+    if (roomListenerAttached || !roomRef) return;
+    roomListenerAttached = true;
+    roomRef.on('value', function (snap) {
+      if (!sync.active) return;
+      var v = snap.val();
+      if (v === null) {
+        // 빈 방이면 이 기기의 현재 시간표를 그대로 올려 시작한다.
+        if (!sync.lastFlat) {
+          var flat = flattenState();
+          sync.lastFlat = flat;
+          roomRef.update(flat).catch(function (err) { console.warn(err); });
+        }
+        setSyncStatus('🟢 실시간 동기화 중');
+        return;
+      }
+      applyRemote(v);
+      setSyncStatus('🟢 실시간 동기화 중');
+    }, function (err) {
+      console.warn('Firebase listener error', err);
+      setSyncStatus('⚠️ 실시간 연결 오류', true);
+    });
+  }
+
+  function connectRoom(roomId) {
+    if (!initFirebase()) return false;
+    sync.active = true;
+    sync.roomId = roomId;
+    sync.lastFlat = null;
+    roomRef = fbDb.ref('rooms/' + roomId);
+    setSyncStatus('🟡 연결 중…');
+    subscribeRoom();
+    return true;
+  }
+
+  function updateFootnote() {
+    var f = document.querySelector('.footnote');
+    if (!f) return;
+    if (sync.active && sync.roomId) {
+      f.innerHTML = '이 시간표는 Firebase 실시간 데이터베이스의 방 <b>' + esc(sync.roomId) +
+        '</b>에 저장됩니다. 같은 링크를 연 기기끼리 새로고침 없이 바로 동기화됩니다. ' +
+        '링크를 가진 사람은 누구나 읽고 수정할 수 있으니 주의해서 공유하세요.';
+    }
+  }
+
+  function startLiveShare() {
+    if (!sync.active && !initFirebase()) {
+      toast('실시간 동기화 라이브러리를 불러오지 못했어요');
+      return;
+    }
+    var id = makeRoomId();
+    var url = location.origin + location.pathname + '?room=' + id;
+    sync.active = true;
+    sync.roomId = id;
+    sync.lastFlat = null;
+    roomRef = fbDb.ref('rooms/' + id);
+    setSyncStatus('🟡 연결 중…');
+    var flat = flattenState();
+    sync.lastFlat = flat;
+    roomRef.update(flat).then(function () {
+      subscribeRoom();
+      try { history.replaceState(null, '', location.pathname + '?room=' + id + (location.hash || '')); } catch (e) {}
+      updateFootnote();
+      copyText(url).then(function () {
+        toast('실시간 공유 링크를 복사했어요. 붙여넣어 보내세요');
+      }).catch(function () {
+        $('link-title').textContent = '🔗 실시간 공유 링크';
+        $('link-note').innerHTML = '아래 링크를 길게 눌러 복사해 배우자에게 보내세요. 이 링크를 연 기기끼리 바로 동기화됩니다.';
+        var foot = $('link-foot');
+        if (foot) foot.textContent = '링크를 가진 사람은 누구나 읽고 수정할 수 있어요. 함부로 공유하지 마세요.';
+        linkOut.textContent = url;
+        linkOverlay.classList.remove('hidden');
+      });
+      setSyncStatus('🟢 실시간 동기화 중');
+    }).catch(function (err) {
+      console.warn(err);
+      sync.active = false;
+      roomRef = null;
+      setSyncStatus('⚠️ 공유 링크 만들기 실패', true);
+      toast('업로드에 실패했어요. 네트워크를 확인해 주세요');
+    });
   }
 
   /* ================= sharing ================= */
@@ -2693,6 +2973,7 @@ button { font: inherit; }
       if (a === 'clear') { clearAll(); return; }
       if (a === 'export') { exportJson(); return; }
       if (a === 'import') { importFile.click(); return; }
+      if (a === 'live-share') { startLiveShare(); return; }
       if (a === 'share') { openLinkModal(); return; }
       if (a === 'kid-add') { openChildModal(null); return; }
       if (a === 'weekend') { state.showWeekend = !state.showWeekend; ensureSelectedDay(); save(); render(); return; }
@@ -2851,6 +3132,16 @@ button { font: inherit; }
   load();
   ensureSelectedDay();
   handleSharedHash();
+
+  var urlRoom = '';
+  try {
+    var roomMatch = /[?&]room=([^&#]+)/.exec(location.search);
+    if (roomMatch) urlRoom = decodeURIComponent(roomMatch[1]);
+  } catch (e) {}
+  if (urlRoom && /^[A-Za-z0-9_-]{6,64}$/.test(urlRoom)) {
+    if (connectRoom(urlRoom)) updateFootnote();
+    else toast('실시간 동기화를 불러오지 못해 이 기기에만 저장됩니다');
+  }
   render();
 
   setInterval(function () {
