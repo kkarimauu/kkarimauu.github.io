@@ -701,38 +701,77 @@ button { font: inherit; }
 
 .ev {
   position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
   border: 0;
   border-left: 3px solid var(--ec);
   background: var(--ec-bg);
   color: var(--ec-ink);
   border-radius: 7px;
-  padding: 3px 5px;
+  padding: 3px 5px 3px 4px;
   cursor: pointer;
   overflow: hidden;
   text-align: left;
-  line-height: 1.24;
+  line-height: 1.22;
   box-shadow: 0 1px 2px rgba(20, 24, 40, .06);
 }
 .ev:hover { filter: brightness(.97); box-shadow: 0 3px 10px rgba(20, 24, 40, .12); }
 .ev.is-live { box-shadow: 0 0 0 2px var(--ec) inset; }
 .ev-t {
   display: block;
+  flex: 0 0 auto;
   font-size: 9.5px;
   font-weight: 700;
   opacity: .78;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .ev-n {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  flex: 0 1 auto;
+  min-height: 0;
   font-size: 11.5px;
   font-weight: 800;
   letter-spacing: -.02em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.ev-p {
+  display: block;
+  flex: 0 0 auto;
+  min-height: 0;
+  font-size: 9.5px;
+  font-weight: 600;
+  opacity: .8;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ev.compact .ev-t { font-size: 9px; }
-.ev.compact .ev-n { font-size: 10.5px; }
+.ev.compact { gap: 0; padding: 2px 4px 2px 3px; border-left-width: 2px; }
+.ev.compact .ev-t { font-size: 8.5px; }
+.ev.compact .ev-n { font-size: 10px; -webkit-line-clamp: 3; }
+.ev.tiny {
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  padding: 0 3px;
+  border-left-width: 2px;
+}
+.ev.tiny .ev-t { font-size: 8px; }
+.ev.tiny .ev-n {
+  flex: 1 1 auto;
+  font-size: 9px;
+  -webkit-line-clamp: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ev.tiny .ev-p { display: none; }
 .now-line {
   position: absolute;
   left: -2px; right: -2px;
@@ -767,59 +806,6 @@ button { font: inherit; }
   background: var(--ec);
   display: inline-block;
 }
-
-/* ---------- mobile week overview ---------- */
-.mobile-week { display: none; }
-.mw-day {
-  display: flex;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-.mw-day:last-child { border-bottom: 0; padding-bottom: 2px; }
-.mw-day.is-today .mw-head b { color: #fff; background: var(--accent); }
-.mw-head {
-  flex: 0 0 40px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.mw-head b {
-  width: 24px; height: 24px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12.5px;
-  font-weight: 800;
-  background: #eef0f6;
-  color: #40465a;
-}
-.mw-head span { font-size: 10px; color: var(--faint); font-variant-numeric: tabular-nums; }
-.mw-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
-.mw-chip {
-  border: 0;
-  border-left: 3px solid var(--ec);
-  background: var(--ec-bg);
-  color: var(--ec-ink);
-  border-radius: 6px;
-  padding: 4px 7px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.3;
-  cursor: pointer;
-  text-align: left;
-  max-width: 100%;
-}
-.mw-chip small {
-  display: block;
-  font-size: 9.5px;
-  font-weight: 600;
-  opacity: .72;
-  font-variant-numeric: tabular-nums;
-}
-.mw-none { font-size: 12px; color: var(--faint); padding: 4px 0; }
 
 /* ---------- settings ---------- */
 .settings summary {
@@ -1123,19 +1109,43 @@ button { font: inherit; }
   .grid-panel { display: block; margin-bottom: 0; }
   .side-panel { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; margin-bottom: 0; }
   .view-switch { display: none; }
-  .mobile-week { display: none !important; }
   .fab { display: none; }
   .toolbar { margin-top: 18px; }
   .wrap { padding: 0 24px; }
 }
 
+/* 휴대폰: 주간 전체를 가로 스크롤 없는 격자 한 장으로 */
 @media (max-width: 899px) {
-  .grid-panel { display: none !important; }
-  body.view-week .side-panel { display: none; }
-  body.view-week .mobile-week { display: block; }
-  .mobile-week { display: none; }
+  .grid-panel { display: none; }
   .side-panel { margin-bottom: 14px; }
+  body.view-week .side-panel { display: none; }
+  body.view-week .grid-panel { display: block; margin-bottom: 0; }
   main { padding-bottom: 90px; }
+
+  .grid-head,
+  .grid-body {
+    grid-template-columns: 26px repeat(var(--days), minmax(0, 1fr));
+    gap: 2px;
+  }
+  .grid-head { margin-bottom: 4px; }
+  .gh { padding: 5px 0; font-size: 11px; border-radius: 7px; }
+  .gh span { font-size: 8.5px; }
+  .hours span { right: 2px; font-size: 9px; }
+  .gcol { border-radius: 7px; }
+
+  .ev { padding: 2px 3px; border-radius: 5px; border-left-width: 2px; gap: 0; }
+  .ev-t { font-size: 8px; }
+  .ev-n { font-size: 9.5px; -webkit-line-clamp: 3; }
+  .ev-p { font-size: 8px; }
+  .ev.compact { padding: 1px 2px; }
+  .ev.compact .ev-t { font-size: 7.5px; }
+  .ev.compact .ev-n { font-size: 8.5px; }
+  .ev.tiny { padding: 0 2px; gap: 2px; }
+  .ev.tiny .ev-t { font-size: 7.5px; }
+  .ev.tiny .ev-n { font-size: 8.5px; }
+
+  .grid-legend { gap: 9px; font-size: 10.5px; margin-top: 10px; padding-top: 9px; }
+  .panel-head { margin-bottom: 8px; }
 }
 
 @media (max-width: 420px) {
@@ -1219,8 +1229,6 @@ button { font: inherit; }
       <div class="tabs" id="tabs" role="tablist" aria-label="요일 선택"></div>
       <div id="day-view"></div>
     </aside>
-
-    <section class="panel mobile-week" id="mobile-week" aria-label="주간 전체"></section>
 
   </div>
 
@@ -1523,7 +1531,6 @@ button { font: inherit; }
   var elGrid = $('grid');
   var elGridHint = $('grid-hint');
   var elGridLegend = $('grid-legend');
-  var elMobileWeek = $('mobile-week');
   var elPeriodConfig = $('period-config');
   var overlay = $('overlay');
   var form = $('form');
@@ -2270,9 +2277,9 @@ button { font: inherit; }
       if (s < minStart) minStart = s;
       if (e > maxEnd) maxEnd = e;
     });
-    if (!any) return { from: 9 * 60, to: 15 * 60 };
+    if (!any) return { from: 9 * 60, to: 18 * 60 };
     var from = Math.min(Math.floor(minStart / 60) * 60, 9 * 60);
-    var to = Math.max(Math.ceil(maxEnd / 60) * 60, 14 * 60);
+    var to = Math.max(Math.ceil(maxEnd / 60) * 60, 18 * 60);
     from = Math.max(6 * 60, from);
     to = Math.min(23 * 60, to);
     if (to - from < 180) to = from + 180;
@@ -2323,7 +2330,8 @@ button { font: inherit; }
     var days = visibleDays();
     var shown = state.items.filter(matchesFilter);
     var range = gridRange(shown);
-    var hourH = window.matchMedia('(max-width: 1200px)').matches ? 54 : 58;
+    var narrow = window.matchMedia('(max-width: 899px)').matches;
+    var hourH = narrow ? 46 : (window.matchMedia('(max-width: 1200px)').matches ? 54 : 58);
     var totalH = (range.to - range.from) / 60 * hourH;
     var now = new Date();
     var today = isoDay(now);
@@ -2351,19 +2359,22 @@ button { font: inherit; }
       var laid = layoutDay(list);
       laid.forEach(function (b) {
         var top = (b.s - range.from) / 60 * hourH;
-        var height = Math.max((b.e - b.s) / 60 * hourH - 2, 20);
+        var height = Math.max((b.e - b.s) / 60 * hourH - 2, 18);
         var laneW = 100 / b.lanes;
         var left = b.lane * laneW;
         var live = b.s <= nowMin && nowMin < b.e;
-        var compact = height < 42;
-        var showMeta = height >= 62 && b.it.place;
-        body += '<button type="button" class="ev cat-' + b.it.cat + (live ? ' is-live' : '') + (compact ? ' compact' : '') + '"' +
-          ' data-edit="' + esc(b.it.id) + '"' +
-          ' title="' + esc(b.it.title + ' ' + b.it.start + '–' + b.it.end + (b.it.place ? ' · ' + b.it.place : '')) + '"' +
+        var tiny = height < 26;
+        var compact = height < 46;
+        var showPlace = !tiny && height >= 58 && !!b.it.place;
+        var timeText = height >= 86 ? b.it.start + '–' + b.it.end : b.it.start;
+        var label = b.it.title + ' ' + b.it.start + '–' + b.it.end + (b.it.place ? ' · ' + b.it.place : '');
+        body += '<button type="button" class="ev cat-' + b.it.cat + (live ? ' is-live' : '') +
+          (tiny ? ' tiny' : (compact ? ' compact' : '')) + '"' +
+          ' data-edit="' + esc(b.it.id) + '"' + ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' +
           ' style="top:' + top + 'px;height:' + height + 'px;left:calc(' + left + '% + 1px);width:calc(' + laneW + '% - 3px)">' +
-          '<span class="ev-t">' + esc(b.it.start) + '</span>' +
+          '<span class="ev-t">' + esc(timeText) + '</span>' +
           '<span class="ev-n">' + esc(b.it.title) + '</span>' +
-          (showMeta ? '<span class="ev-t" style="opacity:.9">' + esc(b.it.place) + '</span>' : '') +
+          (showPlace ? '<span class="ev-p">' + esc(b.it.place) + '</span>' : '') +
           '</button>';
       });
 
@@ -2385,34 +2396,6 @@ button { font: inherit; }
     elGridLegend.innerHTML = CAT_ORDER.map(function (c) {
       return '<span class="cat-' + c + '"><i></i>' + CATS[c].name + '</span>';
     }).join('');
-  }
-
-  /* ================= mobile week ================= */
-  function renderMobileWeek() {
-    var days = visibleDays();
-    var today = isoDay(new Date());
-    var nowMin = new Date().getHours() * 60 + new Date().getMinutes();
-
-    var html = '<div class="panel-head"><h2>주간 전체</h2><span class="panel-hint">' +
-      state.items.length + '개 일정</span></div>';
-
-    days.forEach(function (d) {
-      var list = itemsOn(d).filter(matchesFilter);
-      html += '<div class="mw-day' + (d === today ? ' is-today' : '') + '">' +
-        '<div class="mw-head"><b>' + DAY_NAMES[d] + '</b><span>' + mdText(dateOfDay(d)) + '</span></div>' +
-        '<div class="mw-chips">';
-      if (!list.length) {
-        html += '<span class="mw-none">일정 없음</span>';
-      } else {
-        list.forEach(function (it) {
-          var live = toMin(it.start) <= nowMin && nowMin < toMin(it.end);
-          html += '<button type="button" class="mw-chip cat-' + it.cat + '" data-edit="' + esc(it.id) + '">' +
-            esc(it.title) + (live ? ' ●' : '') + '<small>' + esc(it.start) + '–' + esc(it.end) + (it.place ? ' · ' + esc(it.place) : '') + '</small></button>';
-        });
-      }
-      html += '</div></div>';
-    });
-    elMobileWeek.innerHTML = html;
   }
 
   /* ================= settings ================= */
@@ -2443,7 +2426,6 @@ button { font: inherit; }
     renderTabs();
     renderDayView();
     renderGrid();
-    renderMobileWeek();
     renderPeriodConfig();
   }
 
