@@ -1134,18 +1134,19 @@ button { font: inherit; }
   .gcol { border-radius: 7px; }
 
   .ev { padding: 2px 3px; border-radius: 5px; border-left-width: 2px; gap: 0; }
-  .ev-t { font-size: 8px; }
-  .ev-n { font-size: 9.5px; -webkit-line-clamp: 3; }
-  .ev-p { font-size: 8px; }
+  .ev-t { font-size: 8.5px; }
+  .ev-n { font-size: 10px; -webkit-line-clamp: 3; }
+  .ev-p { font-size: 8.5px; }
   .ev.compact { padding: 1px 2px; }
-  .ev.compact .ev-t { font-size: 7.5px; }
-  .ev.compact .ev-n { font-size: 8.5px; }
+  .ev.compact .ev-t { font-size: 8px; }
+  .ev.compact .ev-n { font-size: 9px; }
   .ev.tiny { padding: 0 2px; gap: 2px; }
-  .ev.tiny .ev-t { font-size: 7.5px; }
-  .ev.tiny .ev-n { font-size: 8.5px; }
+  .ev.tiny .ev-t { font-size: 8px; }
+  .ev.tiny .ev-n { font-size: 9px; }
 
   .grid-legend { gap: 9px; font-size: 10.5px; margin-top: 10px; padding-top: 9px; }
   .panel-head { margin-bottom: 8px; }
+  .panel-hint { font-size: 11px; white-space: nowrap; }
 }
 
 @media (max-width: 420px) {
@@ -2390,7 +2391,7 @@ button { font: inherit; }
 
     var total = state.items.length;
     elGridHint.textContent = total
-      ? '이번 주 ' + total + '개 일정 · 칸을 누르면 수정'
+      ? (narrow ? '이번 주 ' + total + '개 일정' : '이번 주 ' + total + '개 일정 · 칸을 누르면 수정')
       : '아직 일정이 없습니다';
 
     elGridLegend.innerHTML = CAT_ORDER.map(function (c) {
