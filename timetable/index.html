@@ -206,6 +206,9 @@ button { font: inherit; }
   font-weight: 600;
   opacity: .7;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .kid-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kid.is-active {
@@ -1198,7 +1201,7 @@ button { font: inherit; }
 
         <div class="profile-line">
           <button type="button" class="profile-text is-empty" id="profile-btn">
-            아이 이름 · 학교/학년·반 입력
+            아이 이름 · 학교/학년·반 · 번호 입력
           </button>
         </div>
 
@@ -1371,7 +1374,11 @@ button { font: inherit; }
         <label for="c-school">학교 / 학년·반 <span class="opt">(선택)</span></label>
         <input type="text" id="c-school" maxlength="40" placeholder="예: ○○초등학교 3학년 2반" autocomplete="off">
       </div>
-      <p class="hint">시간표·교시 시간·주말 설정은 자녀마다 따로 저장됩니다.</p>
+      <div class="field">
+        <label for="c-num">번호 <span class="opt">(선택)</span></label>
+        <input type="text" id="c-num" maxlength="8" placeholder="예: 15" autocomplete="off">
+      </div>
+      <p class="hint">번호는 숫자만 넣어도 <b>15번</b>으로 보여요. 시간표·교시 시간·주말 설정은 자녀마다 따로 저장됩니다.</p>
       <p class="form-error hidden" id="child-error"></p>
       <div class="modal-actions">
         <button type="button" class="btn danger hidden" id="child-del">자녀 삭제</button>
@@ -1485,11 +1492,12 @@ button { font: inherit; }
   function defaultPeriods() {
     return DEFAULT_PERIODS.map(function (p) { return { start: p[0], end: p[1] }; });
   }
-  function newChild(name, school) {
+  function newChild(name, school, number) {
     return {
       id: uid(),
       name: String(name || '').slice(0, 16),
       school: String(school || '').slice(0, 40),
+      number: normalizeNumber(number),
       periods: defaultPeriods(),
       showWeekend: false,
       items: []
@@ -1544,6 +1552,7 @@ button { font: inherit; }
   var elChildTitle = $('child-title');
   var elCName = $('c-name');
   var elCSchool = $('c-school');
+  var elCNum = $('c-num');
   var elChildError = $('child-error');
   var elChildDel = $('child-del');
   var elNow = $('now-card');
@@ -1671,12 +1680,26 @@ button { font: inherit; }
     return out;
   }
 
+  // 번호는 '15'처럼 숫자만 담고, 화면에는 '15번'으로 보여 준다.
+  function normalizeNumber(v) {
+    var s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+    s = s.replace(/\s*번$/, '').trim();
+    return s.slice(0, 8);
+  }
+  function numberText(v) {
+    var s = normalizeNumber(v);
+    if (!s) return '';
+    return /^\d+$/.test(s) ? s + '번' : s;
+  }
+
   function normalizeChild(raw) {
     if (!raw || typeof raw !== 'object') return null;
+    var rawNum = raw.number != null ? raw.number : (raw.num != null ? raw.num : raw.no);
     return {
       id: typeof raw.id === 'string' && raw.id ? raw.id : uid(),
       name: String(raw.name == null ? '' : raw.name).slice(0, 16),
       school: String(raw.school == null ? '' : raw.school).slice(0, 40),
+      number: normalizeNumber(rawNum),
       periods: normalizePeriods(raw.periods),
       showWeekend: !!raw.showWeekend,
       items: (Array.isArray(raw.items) ? raw.items : []).map(normalizeItem).filter(Boolean)
@@ -1707,7 +1730,7 @@ button { font: inherit; }
             state.activeId = typeof d.activeId === 'string' ? d.activeId : '';
           } else {
             // 예전(자녀 한 명) 형식 → 첫 자녀로 옮긴다
-            var c = newChild(d.profile && d.profile.child, d.profile && d.profile.school);
+            var c = newChild(d.profile && d.profile.child, d.profile && d.profile.school, d.profile && d.profile.number);
             c.periods = normalizePeriods(d.periods);
             c.showWeekend = !!d.showWeekend;
             c.items = (Array.isArray(d.items) ? d.items : []).map(normalizeItem).filter(Boolean);
@@ -1731,6 +1754,7 @@ button { font: inherit; }
             id: c.id,
             name: c.name,
             school: c.school,
+            number: c.number,
             periods: c.periods,
             showWeekend: c.showWeekend,
             items: c.items
@@ -1798,6 +1822,7 @@ button { font: inherit; }
       var base = 'children/' + c.id + '/';
       flat[base + 'name'] = c.name;
       flat[base + 'school'] = c.school;
+      flat[base + 'number'] = c.number;
       flat[base + 'periodsJson'] = JSON.stringify(c.periods);
       flat[base + 'weekend'] = c.showWeekend ? 1 : 0;
       c.items.forEach(function (it) {
@@ -1820,6 +1845,7 @@ button { font: inherit; }
       var c = kids[id] || {};
       flat['children/' + id + '/name'] = typeof c.name === 'string' ? c.name : '';
       flat['children/' + id + '/school'] = typeof c.school === 'string' ? c.school : '';
+      flat['children/' + id + '/number'] = c.number == null ? '' : String(c.number);
       flat['children/' + id + '/periodsJson'] = typeof c.periodsJson === 'string'
         ? c.periodsJson : JSON.stringify(defaultPeriods());
       flat['children/' + id + '/weekend'] = c.weekend ? 1 : 0;
@@ -1882,12 +1908,13 @@ button { font: inherit; }
       var parts = k.split('/');
       var id = parts[1];
       if (!byId[id]) {
-        byId[id] = { id: id, name: '', school: '', periods: defaultPeriods(), showWeekend: false, items: [] };
+        byId[id] = { id: id, name: '', school: '', number: '', periods: defaultPeriods(), showWeekend: false, items: [] };
         children.push(byId[id]);
       }
       var field = parts[2];
       if (field === 'name') byId[id].name = String(flat[k] || '').slice(0, 16);
       else if (field === 'school') byId[id].school = String(flat[k] || '').slice(0, 40);
+      else if (field === 'number') byId[id].number = normalizeNumber(flat[k]);
       else if (field === 'periodsJson') {
         try { byId[id].periods = normalizePeriods(JSON.parse(flat[k])); }
         catch (e) { byId[id].periods = defaultPeriods(); }
@@ -2007,6 +2034,7 @@ button { font: inherit; }
       i: c.id,
       nm: c.name,
       sc: c.school,
+      no: c.number,
       p: c.periods.map(function (x) { return [x.start, x.end]; }),
       w: c.showWeekend ? 1 : 0,
       it: c.items.map(function (it) {
@@ -2055,6 +2083,7 @@ button { font: inherit; }
           id: typeof row.i === 'string' && row.i ? row.i : uid(),
           name: String(row.nm == null ? '' : row.nm).slice(0, 16),
           school: String(row.sc == null ? '' : row.sc).slice(0, 40),
+          number: normalizeNumber(row.no != null ? row.no : row.nu),
           periods: unpackPeriods(row.p),
           showWeekend: !!row.w,
           items: unpackRows(row.it)
@@ -2066,6 +2095,7 @@ button { font: inherit; }
         id: uid(),
         name: typeof d.c === 'string' ? d.c.slice(0, 16) : '',
         school: typeof d.s === 'string' ? d.s.slice(0, 40) : '',
+        number: normalizeNumber(d.nu),
         periods: unpackPeriods(d.p),
         showWeekend: !!d.w,
         items: unpackRows(d.i)
@@ -2204,6 +2234,7 @@ button { font: inherit; }
           id: c.id,
           name: c.name,
           school: c.school,
+          number: c.number,
           periods: c.periods,
           showWeekend: c.showWeekend,
           items: c.items
@@ -2220,6 +2251,7 @@ button { font: inherit; }
             id: sc.id,
             name: sc.name,
             school: sc.school,
+            number: sc.number,
             periods: sc.periods,
             showWeekend: sc.showWeekend,
             items: sc.items.slice()
@@ -2233,6 +2265,7 @@ button { font: inherit; }
         });
         if (!local.name && sc.name) local.name = sc.name;
         if (!local.school && sc.school) local.school = sc.school;
+        if (!local.number && sc.number) local.number = sc.number;
       });
     }
 
@@ -2260,10 +2293,12 @@ button { font: inherit; }
     state.children.forEach(function (c, i) {
       var active = c.id === state.activeId;
       var label = kidLabel(c, i);
+      var sub = [shortSchool(c.school), numberText(c.number)].filter(Boolean).join(' · ');
+      var full = [label, c.school, numberText(c.number)].filter(Boolean).join(' · ');
       html += '<button type="button" class="kid' + (active ? ' is-active' : '') + '" role="tab" data-kid="' + esc(c.id) + '" aria-selected="' + active + '"' +
-        ' title="' + esc(label + (c.school ? ' · ' + c.school : '') + (active ? ' — 눌러서 수정' : '')) + '">' +
+        ' title="' + esc(full + (active ? ' — 눌러서 수정' : '')) + '">' +
         '<span class="kid-name">' + esc(label) + '</span>' +
-        (shortSchool(c.school) ? '<span class="kid-sub">' + esc(shortSchool(c.school)) + '</span>' : '') +
+        (sub ? '<span class="kid-sub">' + esc(sub) + '</span>' : '') +
         '</button>';
     });
     html += '<button type="button" class="kid-add" data-act="kid-add" aria-label="자녀 추가">+ 자녀</button>';
@@ -2275,7 +2310,7 @@ button { font: inherit; }
     elKidList.innerHTML = state.children.map(function (c, i) {
       return '<div class="kid-row' + (c.id === state.activeId ? ' is-active' : '') + '">' +
         '<div class="kr-main"><div class="kr-name">' + esc(kidLabel(c, i)) + '</div>' +
-        '<div class="kr-sub">' + esc(c.school || '학교 정보 없음') + ' · 일정 ' + c.items.length + '개</div></div>' +
+        '<div class="kr-sub">' + esc([c.school || '학교 정보 없음', numberText(c.number), '일정 ' + c.items.length + '개'].filter(Boolean).join(' · ')) + '</div></div>' +
         '<div class="kr-actions">' +
           '<button type="button" data-kid-view="' + esc(c.id) + '">보기</button>' +
           '<button type="button" data-kid-edit="' + esc(c.id) + '">수정</button>' +
@@ -2289,15 +2324,15 @@ button { font: inherit; }
     elTitle.textContent = state.title;
     document.title = state.title;
 
-    var bits = c ? [c.name, c.school].filter(Boolean) : [];
+    var bits = c ? [c.name, c.school, numberText(c.number)].filter(Boolean) : [];
     if (bits.length) {
       elProfileBtn.textContent = bits.join(' · ');
       elProfileBtn.classList.remove('is-empty');
       elProfileBtn.setAttribute('aria-label', '아이 정보 수정: ' + bits.join(' '));
     } else {
-      elProfileBtn.textContent = '아이 이름 · 학교/학년·반 입력';
+      elProfileBtn.textContent = '아이 이름 · 학교/학년·반 · 번호 입력';
       elProfileBtn.classList.add('is-empty');
-      elProfileBtn.setAttribute('aria-label', '아이 이름과 학교 정보 입력');
+      elProfileBtn.setAttribute('aria-label', '아이 이름, 학교, 번호 입력');
     }
 
     var now = new Date();
@@ -2335,6 +2370,7 @@ button { font: inherit; }
     elChildTitle.textContent = c ? '자녀 정보 수정' : '자녀 추가';
     elCName.value = c ? c.name : '';
     elCSchool.value = c ? c.school : '';
+    elCNum.value = c ? c.number : '';
     elChildError.classList.add('hidden');
     if (c && state.children.length > 1) elChildDel.classList.remove('hidden');
     else elChildDel.classList.add('hidden');
@@ -2351,6 +2387,7 @@ button { font: inherit; }
     if (ev) ev.preventDefault();
     var name = elCName.value.trim().slice(0, 16);
     var school = elCSchool.value.trim().slice(0, 40);
+    var num = normalizeNumber(elCNum.value);
     if (!name) {
       elChildError.textContent = '아이 이름을 입력해 주세요.';
       elChildError.classList.remove('hidden');
@@ -2360,10 +2397,10 @@ button { font: inherit; }
 
     if (state.editingChildId) {
       var c = findChild(state.editingChildId);
-      if (c) { c.name = name; c.school = school; }
+      if (c) { c.name = name; c.school = school; c.number = num; }
       toast('자녀 정보를 저장했어요');
     } else {
-      var nc = newChild(name, school);
+      var nc = newChild(name, school, num);
       state.children.push(nc);
       state.activeId = nc.id;
       state.selectedDay = isoDay(new Date());
@@ -2900,6 +2937,7 @@ button { font: inherit; }
           id: c.id,
           name: c.name,
           school: c.school,
+          number: c.number,
           periods: c.periods,
           showWeekend: c.showWeekend,
           items: c.items
@@ -2935,7 +2973,7 @@ button { font: inherit; }
           activeId: typeof d.activeId === 'string' ? d.activeId : ''
         };
       } else if (Array.isArray(d.items)) {
-        var c = newChild(d.profile && d.profile.child, d.profile && d.profile.school);
+        var c = newChild(d.profile && d.profile.child, d.profile && d.profile.school, d.profile && d.profile.number);
         c.periods = normalizePeriods(d.periods);
         c.showWeekend = !!d.showWeekend;
         c.items = d.items.map(normalizeItem).filter(Boolean);
