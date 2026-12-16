@@ -400,19 +400,19 @@ def render_post(post: dict, prev_post: dict | None, next_post: dict | None) -> s
 
     pager = ""
     if prev_post or next_post:
+        def link(post: dict, kind: str) -> str:
+            label = "다음 글" if kind == "next" else "이전 글"
+            single = "" if (prev_post and next_post) else " single"
+            return (
+                f'<a class="{kind}{single}" href="/blog/posts/{post["slug"]}/">'
+                f'<span class="label">{label}</span><span class="title">{esc(post["title"])}</span></a>'
+            )
+
         cells = []
-        if next_post:
-            cells.append(
-                f'<a class="next" href="/blog/posts/{next_post["slug"]}/">'
-                f'<span class="label">다음 글</span><span class="title">{esc(next_post["title"])}</span></a>'
-            )
-        else:
-            cells.append("<span></span>")
         if prev_post:
-            cells.append(
-                f'<a class="prev" href="/blog/posts/{prev_post["slug"]}/">'
-                f'<span class="label">이전 글</span><span class="title">{esc(prev_post["title"])}</span></a>'
-            )
+            cells.append(link(prev_post, "prev"))
+        if next_post:
+            cells.append(link(next_post, "next"))
         pager = '<nav class="pager" aria-label="글 이동">' + "".join(cells) + "</nav>"
 
     body = f"""<main class="wrap">

@@ -339,6 +339,7 @@ img { max-width: 100%; height: auto; }
 .pager .label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
 .pager .next { text-align: right; }
 .pager .title { font-weight: 600; line-height: 1.5; }
+.pager a.single { grid-column: 1 / -1; text-align: left; }
 
 /* ---------- footer ---------- */
 .site-footer {
