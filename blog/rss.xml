@@ -5,8 +5,16 @@
     <link>https://kkarimauu.github.io/blog/</link>
     <description>캠핑 장비와 생활 제품을 공개된 스펙과 비교 기준으로 정리합니다.</description>
     <language>ko</language>
-    <lastBuildDate>Wed, 16 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0900</lastBuildDate>
     <atom:link href="https://kkarimauu.github.io/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>동계 캠핑 전기 사용 계산법 — 1,100W 기준과 릴선 안전 수칙</title>
+      <link>https://kkarimauu.github.io/blog/posts/winter-camping-electricity-1100w/</link>
+      <guid isPermaLink="true">https://kkarimauu.github.io/blog/posts/winter-camping-electricity-1100w/</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0900</pubDate>
+      <category>캠핑</category>
+      <description>캠핑장 전기는 집 전기와 기준이 다릅니다. 바뀐 법 기준 1,100W와 캠핑장 공지의 차이, 기기 소비전력 합계 계산, 릴선을 끝까지 풀어 써야 하는 이유를 정리했습니다.</description>
+    </item>
     <item>
       <title>동계 캠핑 준비물 체크리스트 — 잠자리·난방·안전 순서로 챙기기</title>
       <link>https://kkarimauu.github.io/blog/posts/winter-camping-checklist/</link>
