@@ -1,5 +1,21 @@
 [
   {
+    "slug": "carbon-mat-spec-comparison",
+    "title": "캠핑·가정 겸용 탄소전기매트 3종 스펙 비교 — 소비전력·발열속도·DC/AC 차이",
+    "category": "제품리뷰",
+    "date": "2026-12-18",
+    "summary": "한국소비자원 탄소전기매트 시험평가 결과를 바탕으로 귀뚜라미 KDM-921, 보국전자 BKB-DC-221S, 한일의료기 HL-S205 3종의 전원 방식, 발열속도, 온도편차, 8시간 소비전력량을 한눈에 비교했습니다.",
+    "tags": [
+      "탄소매트",
+      "카본매트",
+      "캠핑전기매트",
+      "소비전력",
+      "스펙비교"
+    ],
+    "url": "https://kkarimauu.github.io/blog/posts/carbon-mat-spec-comparison/",
+    "path": "/blog/posts/carbon-mat-spec-comparison/"
+  },
+  {
     "slug": "winter-camping-electricity-1100w",
     "title": "동계 캠핑 전기 사용 계산법 — 1,100W 기준과 릴선 안전 수칙",
     "category": "캠핑",

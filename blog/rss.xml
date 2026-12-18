@@ -5,8 +5,16 @@
     <link>https://kkarimauu.github.io/blog/</link>
     <description>캠핑 장비와 생활 제품을 공개된 스펙과 비교 기준으로 정리합니다.</description>
     <language>ko</language>
-    <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0900</lastBuildDate>
     <atom:link href="https://kkarimauu.github.io/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>캠핑·가정 겸용 탄소전기매트 3종 스펙 비교 — 소비전력·발열속도·DC/AC 차이</title>
+      <link>https://kkarimauu.github.io/blog/posts/carbon-mat-spec-comparison/</link>
+      <guid isPermaLink="true">https://kkarimauu.github.io/blog/posts/carbon-mat-spec-comparison/</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0900</pubDate>
+      <category>제품리뷰</category>
+      <description>한국소비자원 탄소전기매트 시험평가 결과를 바탕으로 귀뚜라미 KDM-921, 보국전자 BKB-DC-221S, 한일의료기 HL-S205 3종의 전원 방식, 발열속도, 온도편차, 8시간 소비전력량을 한눈에 비교했습니다.</description>
+    </item>
     <item>
       <title>동계 캠핑 전기 사용 계산법 — 1,100W 기준과 릴선 안전 수칙</title>
       <link>https://kkarimauu.github.io/blog/posts/winter-camping-electricity-1100w/</link>
