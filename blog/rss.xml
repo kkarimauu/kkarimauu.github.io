@@ -5,8 +5,16 @@
     <link>https://kkarimauu.github.io/blog/</link>
     <description>캠핑 장비와 생활 제품을 공개된 스펙과 비교 기준으로 정리합니다.</description>
     <language>ko</language>
-    <lastBuildDate>Sun, 20 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0900</lastBuildDate>
     <atom:link href="https://kkarimauu.github.io/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>동계 캠핑 가스 화력 저하 원인과 보온 기준 — 부탄·이소부탄·프로판 비점과 워머 안전 수칙</title>
+      <link>https://kkarimauu.github.io/blog/posts/winter-camping-canister-gas/</link>
+      <guid isPermaLink="true">https://kkarimauu.github.io/blog/posts/winter-camping-canister-gas/</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0900</pubDate>
+      <category>캠핑</category>
+      <description>영하에서 가스버너 불이 약해지는 건 고장이 아니라 연료의 끓는점과 기화열 때문입니다. 부탄·이소부탄·프로판의 비점 차이, 동계용 가스 성분표 읽는 법, 워머·핫팩·미온수를 쓰는 안전 기준과 해서는 안 되는 가열 행동을 정리했습니다.</description>
+    </item>
     <item>
       <title>골프 레이저 거리측정기 3종 스펙 비교 — 측정거리·배율·손떨림 보정·방수로 고르기</title>
       <link>https://kkarimauu.github.io/blog/posts/golf-rangefinder-spec-comparison/</link>

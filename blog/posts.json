@@ -1,5 +1,21 @@
 [
   {
+    "slug": "winter-camping-canister-gas",
+    "title": "동계 캠핑 가스 화력 저하 원인과 보온 기준 — 부탄·이소부탄·프로판 비점과 워머 안전 수칙",
+    "category": "캠핑",
+    "date": "2026-12-21",
+    "summary": "영하에서 가스버너 불이 약해지는 건 고장이 아니라 연료의 끓는점과 기화열 때문입니다. 부탄·이소부탄·프로판의 비점 차이, 동계용 가스 성분표 읽는 법, 워머·핫팩·미온수를 쓰는 안전 기준과 해서는 안 되는 가열 행동을 정리했습니다.",
+    "tags": [
+      "동계캠핑",
+      "이소가스",
+      "부탄가스",
+      "가스워머",
+      "캠핑안전"
+    ],
+    "url": "https://kkarimauu.github.io/blog/posts/winter-camping-canister-gas/",
+    "path": "/blog/posts/winter-camping-canister-gas/"
+  },
+  {
     "slug": "golf-rangefinder-spec-comparison",
     "title": "골프 레이저 거리측정기 3종 스펙 비교 — 측정거리·배율·손떨림 보정·방수로 고르기",
     "category": "제품리뷰",
