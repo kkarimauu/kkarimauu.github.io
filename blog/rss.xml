@@ -5,8 +5,16 @@
     <link>https://kkarimauu.github.io/blog/</link>
     <description>캠핑 장비와 생활 제품을 공개된 스펙과 비교 기준으로 정리합니다.</description>
     <language>ko</language>
-    <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0900</lastBuildDate>
     <atom:link href="https://kkarimauu.github.io/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>동계 캠핑 침낭·매트 R값과 온도 등급 읽는 법 — ISO 23537·ASTM F3340 기준과 레이어링</title>
+      <link>https://kkarimauu.github.io/blog/posts/winter-camping-r-value-sleeping-bag/</link>
+      <guid isPermaLink="true">https://kkarimauu.github.io/blog/posts/winter-camping-r-value-sleeping-bag/</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0900</pubDate>
+      <category>캠핑</category>
+      <description>영하에서 추운 이유는 침낭만의 문제가 아닙니다. ISO 23537-1 온도 등급(컴포트·리밋·익스트림)과 ASTM F3340 매트 R값 기준, 두 장을 겹쳐 R값을 더하는 레이어링 원칙을 정리했습니다.</description>
+    </item>
     <item>
       <title>동계 캠핑 파워뱅크 3종 스펙 비교 — 256·288Wh 용량과 300W 출력, 저온 충전 온도로 고르기</title>
       <link>https://kkarimauu.github.io/blog/posts/power-station-spec-comparison/</link>
