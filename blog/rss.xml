@@ -5,8 +5,16 @@
     <link>https://kkarimauu.github.io/blog/</link>
     <description>캠핑 장비와 생활 제품을 공개된 스펙과 비교 기준으로 정리합니다.</description>
     <language>ko</language>
-    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 00:00:00 +0900</lastBuildDate>
     <atom:link href="https://kkarimauu.github.io/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>동계 캠핑 충전식 LED 랜턴 3종 스펙 비교 — 메인 1,100루멘·서브 300루멘·미니 150루멘, 루멘과 Wh로 고르기</title>
+      <link>https://kkarimauu.github.io/blog/posts/camping-led-lantern-spec-comparison/</link>
+      <guid isPermaLink="true">https://kkarimauu.github.io/blog/posts/camping-led-lantern-spec-comparison/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0900</pubDate>
+      <category>제품리뷰</category>
+      <description>크레모아 울트라 3.0 M, 루메나 M3 멀티플, 골제로 라이트하우스 마이크로 플래시를 제조사 공개 스펙으로 비교했습니다. 밝기(루멘)·배터리(Wh)·밝기 단계별 사용 시간·색온도·방수·무게와 동계 저온 보관 기준까지 정리했습니다.</description>
+    </item>
     <item>
       <title>동계 캠핑 침낭·매트 R값과 온도 등급 읽는 법 — ISO 23537·ASTM F3340 기준과 레이어링</title>
       <link>https://kkarimauu.github.io/blog/posts/winter-camping-r-value-sleeping-bag/</link>
