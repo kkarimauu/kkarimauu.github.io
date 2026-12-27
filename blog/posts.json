@@ -1,5 +1,21 @@
 [
   {
+    "slug": "winter-camping-wind-peg-guide",
+    "title": "동계 캠핑 강풍 대비 팩다운 기준 — 기상청 특보 기준, 지면별 팩 선택, 각도와 길이",
+    "category": "캠핑",
+    "date": "2026-12-27",
+    "summary": "기상청 강풍 특보 기준(14m/s·21m/s)과 파쇄석·잔디·모래·눈·데크 지면별 팩 선택, 45~60도 각도와 20·30·40cm 길이 배분, 스트링 장력 관리 기준을 정리했습니다.",
+    "tags": [
+      "동계캠핑",
+      "팩다운",
+      "단조팩",
+      "데크팩",
+      "강풍대비"
+    ],
+    "url": "https://kkarimauu.github.io/blog/posts/winter-camping-wind-peg-guide/",
+    "path": "/blog/posts/winter-camping-wind-peg-guide/"
+  },
+  {
     "slug": "camping-thermos-spec-comparison",
     "title": "동계 캠핑 보온병 3종 스펙 비교 — 스탠리·써모스·조지루시, 보온효력과 무게로 고르기",
     "category": "제품리뷰",
