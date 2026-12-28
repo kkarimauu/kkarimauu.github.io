@@ -5,8 +5,16 @@
     <link>https://kkarimauu.github.io/blog/</link>
     <description>캠핑 장비와 생활 제품을 공개된 스펙과 비교 기준으로 정리합니다.</description>
     <language>ko</language>
-    <lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 00:00:00 +0900</lastBuildDate>
     <atom:link href="https://kkarimauu.github.io/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>동계 캠핑 무선 써큘레이터 3종 스펙 비교 — 크레모아 V600+·V1040, 루메나 FAN STAND 3Z</title>
+      <link>https://kkarimauu.github.io/blog/posts/camping-fan-spec-comparison/</link>
+      <guid isPermaLink="true">https://kkarimauu.github.io/blog/posts/camping-fan-spec-comparison/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0900</pubDate>
+      <category>제품리뷰</category>
+      <description>크레모아 V600+(CLFN-V610), 크레모아 V1040(CLFN-V1040), 루메나 FAN STAND 3Z 3종을 제조사 공개 스펙으로 비교했습니다. 풍속·배터리·사용시간·무게·회전·리모컨·거치 방식과 난로 열 순환·환기 기준을 정리했습니다.</description>
+    </item>
     <item>
       <title>동계 캠핑 강풍 대비 팩다운 기준 — 기상청 특보 기준, 지면별 팩 선택, 각도와 길이</title>
       <link>https://kkarimauu.github.io/blog/posts/winter-camping-wind-peg-guide/</link>
