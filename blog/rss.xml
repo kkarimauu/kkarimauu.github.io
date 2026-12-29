@@ -5,8 +5,16 @@
     <link>https://kkarimauu.github.io/blog/</link>
     <description>캠핑 장비와 생활 제품을 공개된 스펙과 비교 기준으로 정리합니다.</description>
     <language>ko</language>
-    <lastBuildDate>Mon, 28 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 +0900</lastBuildDate>
     <atom:link href="https://kkarimauu.github.io/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>동계 캠핑 등유 보관·운반·주유 안전 기준 — 말통 선택, 차량 적재, 장기 보관 변질 관리</title>
+      <link>https://kkarimauu.github.io/blog/posts/winter-camping-kerosene-safety/</link>
+      <guid isPermaLink="true">https://kkarimauu.github.io/blog/posts/winter-camping-kerosene-safety/</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0900</pubDate>
+      <category>캠핑</category>
+      <description>위험물안전관리법상 등유 지정수량(1,000L)과 운반용기 기준(플라스틱 30L·금속 60L), 주유소·캠핑장에서의 급유 수칙, 차량 적재 고정·환기, 장기 보관 시 변질 구별과 폐등유 처리 방법을 정리했습니다.</description>
+    </item>
     <item>
       <title>동계 캠핑 무선 써큘레이터 3종 스펙 비교 — 크레모아 V600+·V1040, 루메나 FAN STAND 3Z</title>
       <link>https://kkarimauu.github.io/blog/posts/camping-fan-spec-comparison/</link>
